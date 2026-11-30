@@ -1,0 +1,91 @@
+# שיטה גרפית: פריצה של מניה חזקה עם נפח מסחר חריג
+import time
+
+USD = "$"
+
+UNIVERSE = """AAPL MSFT NVDA AMZN GOOGL META TSLA AVGO ORCL AMD NFLX CRM ADBE INTC QCOM TXN MU
+AMAT LRCX KLAC ASML TSM ARM SMCI DELL HPE ANET CSCO IBM NOW INTU PANW CRWD ZS NET DDOG SNOW
+MDB PLTR SHOP UBER ABNB DASH COIN HOOD MSTR PYPL SQ SOFI AFRM RBLX APP TTD ROKU SPOT
+JPM BAC WFC GS MS C SCHW AXP V MA BRK-B
+LLY NVO UNH JNJ PFE MRK ABBV AMGN GILD VRTX REGN ISRG MRNA
+XOM CVX OXY COP SLB HAL
+CAT DE GE BA LMT RTX NOC HON UPS FDX
+WMT COST HD LOW TGT NKE SBUX MCD CMG LULU DIS
+F GM RIVN LCID NIO
+TEVA CHKP NICE WIX MNDY CYBR GLBE""".split()
+
+MAX_PICKS = 3
+
+
+def sma(xs, n):
+    return sum(xs[-n:]) / n
+
+
+def analyze(t, get):
+    d = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?range=1y&interval=1d")
+    q = d["chart"]["result"][0]["indicators"]["quote"][0]
+    rows = [(h, l, c, v) for h, l, c, v in zip(q["high"], q["low"], q["close"], q["volume"])
+            if None not in (h, l, c, v)]
+    if len(rows) < 210:
+        return None
+    hi = [r[0] for r in rows]; lo = [r[1] for r in rows]
+    cl = [r[2] for r in rows]; vo = [r[3] for r in rows]
+    c = cl[-1]
+    s20, s50, s200 = sma(cl, 20), sma(cl, 50), sma(cl, 200)
+    s50_before = sum(cl[-60:-10]) / 50
+    trs = [max(hi[i] - lo[i], abs(hi[i] - cl[i - 1]), abs(lo[i] - cl[i - 1])) for i in range(len(cl) - 14, len(cl))]
+    atr = sum(trs) / 14
+    prior_high = max(hi[-21:-1])
+    vol_ratio = vo[-1] / (sum(vo[-21:-1]) / 20)
+    ret63 = (c / cl[-64] - 1) * 100
+    checks = {
+        "מגמת עלייה": c > s50 > s200 and s50 > s50_before,
+        "פריצה של שיא 20 יום": c > prior_high,
+        "נפח מסחר חריג": vol_ratio >= 1.5,
+        "לא רחוקה מדי מהממוצע": (c - s20) <= 3 * atr,
+    }
+    if not all(checks.values()):
+        return None
+    stop = c - 2 * atr
+    risk = c - stop
+    return {"t": t, "price": round(c, 2), "atr": atr, "stop": round(stop, 2),
+            "target": round(c + 3 * risk, 2), "ret63": round(ret63, 1),
+            "vol_ratio": round(vol_ratio, 1), "prior_high": round(prior_high, 2)}
+
+
+def scan(get, skip=()):
+    found = []
+    for t in UNIVERSE:
+        if t in skip:
+            continue
+        try:
+            r = analyze(t, get)
+            if r:
+                found.append(r)
+        except Exception as e:
+            print("chart error", t, e)
+        time.sleep(0.15)
+    found.sort(key=lambda r: -r["ret63"])
+    return found[:MAX_PICKS]
+
+
+def alert_text(r, capital):
+    risk = r["price"] - r["stop"]
+    lines = ["📈 שיטה: גרפית (פריצה)",
+             f"🟢 לקנות: {r['t']}",
+             f"כניסה: לפני סגירת המסחר היום, עד {USD}{r['price'] * 1.005:.2f}",
+             f"מחיר נוכחי: {USD}{r['price']:.2f}",
+             f"סטופ: {USD}{r['stop']:.2f}",
+             f"יעד: {USD}{r['target']:.2f} (פי 3 מהסיכון)"]
+    if capital > 0:
+        lines.append(f"כמות: {int(capital * 0.01 / risk)} מניות (סיכון 1% מהתיק)")
+    lines += ["",
+              "למה:",
+              f"• פרצה את השיא של 20 הימים האחרונים ({USD}{r['prior_high']:.2f})",
+              f"• נפח מסחר פי {r['vol_ratio']} מהרגיל",
+              f"• מגמת עלייה: מעל ממוצע 50 ו-200 יום",
+              f"• עלתה {r['ret63']:+.0f}% בשלושת החודשים האחרונים",
+              "",
+              "יציאה: בסטופ, ביעד, או אחרי 10 ימי מסחר.",
+              "⚠️ שיטה ניסיונית, לא ייעוץ השקעות."]
+    return "\n".join(lines)
