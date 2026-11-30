@@ -8,7 +8,7 @@ CAPITAL = float(os.environ.get("CAPITAL", "0") or 0)
 TEST = os.environ.get("TEST_RUN", "") == "true"
 STATE_FILE = "state/state.json"   # היסטוריית הסתברויות (זיכרון קצר)
 JOURNAL = "journal.json"          # יומן עסקאות ולמידה (נשמר במאגר)
-METHODS = {"poly": "🎲 פולימרקט", "chart": "📈 גרפית"}
+METHODS = {"poly": "🎲 פולימרקט", "chart": "📈 גרפית", "chart_early": "📈 גרפית מוקדמת"}
 MIN_VOLUME = 1_000_000
 MAX_STOCK_MOVE = 1.0
 UA = {"User-Agent": "Mozilla/5.0"}
@@ -280,7 +280,7 @@ def daily_report(j, today):
     n, wins, rate, avg = stats(trades)
     lines = [f"📊 סיכום יום {today[8:10]}/{today[5:7]}",
              f"התראות היום: {len(new)} (פולימרקט {sum(t.get('method', 'poly') == 'poly' for t in new)}, "
-             f"גרפית {sum(t.get('method') == 'chart' for t in new)})"]
+             f"גרפית {sum(t.get('method', '').startswith('chart') for t in new)})"]
     if closed_today:
         w = sum(t["status"] == "win" for t in closed_today)
         lines.append(f"נסגרו מאז הדוח הקודם: {len(closed_today)} (✅ {w} / ❌ {len(closed_today) - w})")
@@ -381,6 +381,19 @@ def main():
             alerts += 1
 
     chart_found = None
+    if weekday and (10, 30) <= hm <= (11, 15) and j.get("last_chart_early") != today and not TEST:
+        frac = ((ny.hour - 9) * 60 + ny.minute - 30) / 390
+        open_t = {t["t"] for t in j["trades"] if t["status"] == "open"}
+        picks = chart.scan(get, skip=open_t, frac=frac)
+        j["last_chart_early"] = today
+        if "גרפי: פריצה מוקדמת" not in j["muted"]:
+            for r in picks:
+                send(j, chart.alert_text(r, CAPITAL, early=True))
+                j["trades"].append({"t": r["t"], "dir": "up", "key": "גרפי: פריצה מוקדמת",
+                                    "q": "פריצה גרפית מוקדמת", "method": "chart_early", "days": 10,
+                                    "entry": r["price"], "stop": r["stop"],
+                                    "target": r["target"], "date": today, "status": "open"})
+                alerts += 1
     if (weekday and (15, 15) <= hm <= (15, 55) and j.get("last_chart") != today) or TEST:
         open_t = {t["t"] for t in j["trades"] if t["status"] == "open"}
         picks = chart.scan(get, skip=open_t)
@@ -407,7 +420,7 @@ def main():
         n, w, r, a = stats(j["trades"])
         send(j, f"✅ הבוט מחובר ועובד.\n🎲 פולימרקט: נסרקו {len(ms)} אירועים, נשלחו {alerts} התראות.\n"
                 f"📈 גרפית: נסרקו {chart.LAST_COUNT} מניות, {chart_found} עומדות בתנאי הפריצה עכשיו "
-                "(בבדיקה לא נשלחות; ההתראות האמיתיות יוצאות כל יום בסביבות 22:15-23:00 שעון ישראל).\n"
+                "(בבדיקה לא נשלחות; האמיתיות: מוקדמת בסביבות 17:30-18:15, רגילה בסביבות 22:15-23:00 שעון ישראל).\n"
                 f"ביומן: {len(j['trades'])} עסקאות. סיכום יומי אחרי סגירת המסחר, למידה שבועית בשישי.")
     save(STATE_FILE, state)
     save(JOURNAL, j)
