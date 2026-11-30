@@ -1,5 +1,5 @@
 # שיטה גרפית: פריצה של מניה חזקה עם נפח מסחר חריג
-import time
+import csv, io, time, urllib.request
 
 USD = "$"
 
@@ -15,6 +15,20 @@ F GM RIVN LCID NIO
 TEVA CHKP NICE WIX MNDY GLBE""".split()
 
 MAX_PICKS = 3
+SP500_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
+LAST_COUNT = 0
+
+
+def load_universe():
+    """הרשימה הקבועה + כל מניות S&P 500 (מתעדכן לבד)."""
+    try:
+        req = urllib.request.Request(SP500_URL, headers={"User-Agent": "Mozilla/5.0"})
+        txt = urllib.request.urlopen(req, timeout=20).read().decode()
+        sp = [r["Symbol"].strip().replace(".", "-") for r in csv.DictReader(io.StringIO(txt))]
+    except Exception as e:
+        print("universe error", e)
+        sp = []
+    return list(dict.fromkeys(UNIVERSE + sp))
 
 
 def sma(xs, n):
@@ -54,8 +68,11 @@ def analyze(t, get):
 
 
 def scan(get, skip=()):
+    global LAST_COUNT
     found = []
-    for t in UNIVERSE:
+    uni = load_universe()
+    LAST_COUNT = len(uni)
+    for t in uni:
         if t in skip:
             continue
         try:
@@ -64,7 +81,7 @@ def scan(get, skip=()):
                 found.append(r)
         except Exception as e:
             print("chart error", t, e)
-        time.sleep(0.15)
+        time.sleep(0.1)
     found.sort(key=lambda r: -r["ret63"])
     return found[:MAX_PICKS]
 
