@@ -16,6 +16,6 @@ jobs:
           restore-keys: state-
       - run: python3 bot.py
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKENAA }}
           CAPITAL: "10000"
           TEST_RUN: ${{ github.event_name == 'workflow_dispatch' }}
