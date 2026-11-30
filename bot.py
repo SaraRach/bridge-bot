@@ -1,16 +1,19 @@
 import json, os, time, re, urllib.request, urllib.parse
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
+import chart
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 CAPITAL = float(os.environ.get("CAPITAL", "0") or 0)
 TEST = os.environ.get("TEST_RUN", "") == "true"
 STATE_FILE = "state/state.json"   # היסטוריית הסתברויות (זיכרון קצר)
 JOURNAL = "journal.json"          # יומן עסקאות ולמידה (נשמר במאגר)
+METHODS = {"poly": "🎲 פולימרקט", "chart": "📈 גרפית"}
 MIN_VOLUME = 1_000_000
 MAX_STOCK_MOVE = 1.0
 UA = {"User-Agent": "Mozilla/5.0"}
 NY = ZoneInfo("America/New_York")
+USD = "$"
 
 COMPANIES = {
     "tesla": "TSLA", "nvidia": "NVDA", "apple": "AAPL", "microsoft": "MSFT",
@@ -211,11 +214,12 @@ def levels(direction, price, atr):
 def alert_text(m, dj, direction, t, price, atr, move):
     up = direction == "up"
     stop, target, risk = levels(direction, price, atr)
-    lines = [f"{'🟢 לקנות' if up else '🔴 שורט (למכור)'}: {t}",
-             f"כניסה: עכשיו, עד ${price * (1.005 if up else 0.995):.2f}",
-             f"מחיר נוכחי: ${price:.2f}",
-             f"סטופ: ${stop:.2f}",
-             f"יעד: ${target:.2f} (שם מוכרים חצי, והסטופ של השאר עובר למחיר הכניסה)"]
+    lines = ["🎲 שיטה: פולימרקט (גשר ההסתברויות)",
+             f"{'🟢 לקנות' if up else '🔴 שורט (למכור)'}: {t}",
+             f"כניסה: עכשיו, עד {USD}{price * (1.005 if up else 0.995):.2f}",
+             f"מחיר נוכחי: {USD}{price:.2f}",
+             f"סטופ: {USD}{stop:.2f}",
+             f"יעד: {USD}{target:.2f} (שם מוכרים חצי, והסטופ של השאר עובר למחיר הכניסה)"]
     if CAPITAL > 0:
         lines.append(f"כמות: {int(CAPITAL * 0.01 / risk)} מניות (סיכון 1% מהתיק)")
     lines += ["", f"📊 האירוע: {m['q']}",
@@ -243,7 +247,7 @@ def evaluate(tr, today):
             ex, st = tr["stop"], "loss"
         elif hit_target:
             ex, st = tr["target"], "win"
-        elif n >= 3:
+        elif n >= tr.get("days", 3):
             ex = cl
             st = "win" if (cl > tr["entry"]) == up else "loss"
         else:
@@ -275,20 +279,25 @@ def daily_report(j, today):
         t["reported"] = True
     n, wins, rate, avg = stats(trades)
     lines = [f"📊 סיכום יום {today[8:10]}/{today[5:7]}",
-             f"התראות היום: {len(new)}"]
+             f"התראות היום: {len(new)} (פולימרקט {sum(t.get('method', 'poly') == 'poly' for t in new)}, "
+             f"גרפית {sum(t.get('method') == 'chart' for t in new)})"]
     if closed_today:
         w = sum(t["status"] == "win" for t in closed_today)
         lines.append(f"נסגרו מאז הדוח הקודם: {len(closed_today)} (✅ {w} / ❌ {len(closed_today) - w})")
         for t in closed_today:
-            lines.append(f"  {'✅' if t['status'] == 'win' else '❌'} {t['t']} {t['pct']:+.1f}%")
+            lines.append(f"  {'✅' if t['status'] == 'win' else '❌'} {t['t']} {t['pct']:+.1f}% ({METHODS[t.get('method', 'poly')]})")
     opens = [t for t in trades if t["status"] == "open"]
     if opens:
         lines.append("פתוחות:")
         for t in opens:
-            lines.append(f"  {t['t']} ({'קנייה' if t['dir'] == 'up' else 'שורט'}) {t.get('now_pct', 0):+.1f}%")
+            lines.append(f"  {t['t']} ({'קנייה' if t['dir'] == 'up' else 'שורט'}, {METHODS[t.get('method', 'poly')]}) {t.get('now_pct', 0):+.1f}%")
     if n:
         lines.append(f"\n🎯 אחוז הצלחה מצטבר: {rate:.0f}% ({wins} מתוך {n} עסקאות שנסגרו)")
         lines.append(f"רווח/הפסד ממוצע לעסקה: {avg:+.1f}%")
+        for meth, name in METHODS.items():
+            mn, mw, mr, ma = stats([t for t in trades if t.get("method", "poly") == meth])
+            if mn:
+                lines.append(f"  {name}: {mr:.0f}% ({mw}/{mn}), ממוצע {ma:+.1f}%")
     else:
         lines.append("\nעוד אין עסקאות שנסגרו, אז אין אחוז הצלחה.")
     return "\n".join(lines)
@@ -365,10 +374,27 @@ def main():
             send(j, alert_text(m, dj, direction, t, price, atr, move))
             stop, target, _ = levels(direction, price, atr)
             j["trades"].append({"t": t, "dir": direction, "key": key, "q": m["q"],
+                                "method": "poly", "days": 3,
                                 "entry": round(price, 2), "stop": round(stop, 2),
                                 "target": round(target, 2), "date": today, "status": "open"})
             state["sent"][sk] = now
             alerts += 1
+
+    chart_found = None
+    if (weekday and (15, 15) <= hm <= (15, 55) and j.get("last_chart") != today) or TEST:
+        open_t = {t["t"] for t in j["trades"] if t["status"] == "open"}
+        picks = chart.scan(get, skip=open_t)
+        chart_found = len(picks)
+        if not TEST:
+            j["last_chart"] = today
+            if "גרפי: פריצה" not in j["muted"]:
+                for r in picks:
+                    send(j, chart.alert_text(r, CAPITAL))
+                    j["trades"].append({"t": r["t"], "dir": "up", "key": "גרפי: פריצה",
+                                        "q": "פריצה גרפית", "method": "chart", "days": 10,
+                                        "entry": r["price"], "stop": r["stop"],
+                                        "target": r["target"], "date": today, "status": "open"})
+                    alerts += 1
 
     if weekday and hm >= (16, 5) and j.get("last_daily") != today:
         send(j, daily_report(j, today))
@@ -379,9 +405,10 @@ def main():
     state["sent"] = {k: v for k, v in state["sent"].items() if now - v < 3 * 86400}
     if TEST:
         n, w, r, a = stats(j["trades"])
-        send(j, f"✅ הבוט מחובר ועובד.\nנסרקו {len(ms)} אירועים, נשלחו {alerts} התראות.\n"
-                f"ביומן: {len(j['trades'])} עסקאות. סיכום יומי יגיע אחרי סגירת המסחר בארה\"ב, "
-                "ולמידה שבועית בכל יום שישי.")
+        send(j, f"✅ הבוט מחובר ועובד.\n🎲 פולימרקט: נסרקו {len(ms)} אירועים, נשלחו {alerts} התראות.\n"
+                f"📈 גרפית: נסרקו {len(chart.UNIVERSE)} מניות, {chart_found} עומדות בתנאי הפריצה עכשיו "
+                "(בבדיקה לא נשלחות; ההתראות האמיתיות יוצאות כל יום בסביבות 22:15-23:00 שעון ישראל).\n"
+                f"ביומן: {len(j['trades'])} עסקאות. סיכום יומי אחרי סגירת המסחר, למידה שבועית בשישי.")
     save(STATE_FILE, state)
     save(JOURNAL, j)
 
