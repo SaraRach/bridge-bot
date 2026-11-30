@@ -1,0 +1,21 @@
+name: bridge-bot
+on:
+  schedule:
+    - cron: "*/10 12-21 * * 1-5"
+  workflow_dispatch:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: state
+          key: state-${{ github.run_id }}
+          restore-keys: state-
+      - run: python3 bot.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CAPITAL: "10000"
+          TEST_RUN: ${{ github.event_name == 'workflow_dispatch' }}
