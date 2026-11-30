@@ -35,7 +35,7 @@ def sma(xs, n):
     return sum(xs[-n:]) / n
 
 
-def analyze(t, get):
+def analyze(t, get, frac=1.0):
     d = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?range=1y&interval=1d")
     q = d["chart"]["result"][0]["indicators"]["quote"][0]
     rows = [(h, l, c, v) for h, l, c, v in zip(q["high"], q["low"], q["close"], q["volume"])
@@ -50,12 +50,12 @@ def analyze(t, get):
     trs = [max(hi[i] - lo[i], abs(hi[i] - cl[i - 1]), abs(lo[i] - cl[i - 1])) for i in range(len(cl) - 14, len(cl))]
     atr = sum(trs) / 14
     prior_high = max(hi[-21:-1])
-    vol_ratio = vo[-1] / (sum(vo[-21:-1]) / 20)
+    vol_ratio = (vo[-1] / frac) / (sum(vo[-21:-1]) / 20)
     ret63 = (c / cl[-64] - 1) * 100
     checks = {
         "מגמת עלייה": c > s50 > s200 and s50 > s50_before,
         "פריצה של שיא 20 יום": c > prior_high,
-        "נפח מסחר חריג": vol_ratio >= 1.5,
+        "נפח מסחר חריג": vol_ratio >= (1.5 if frac >= 0.9 else 2.0),
         "לא רחוקה מדי מהממוצע": (c - s20) <= 3 * atr,
     }
     if not all(checks.values()):
@@ -67,7 +67,7 @@ def analyze(t, get):
             "vol_ratio": round(vol_ratio, 1), "prior_high": round(prior_high, 2)}
 
 
-def scan(get, skip=()):
+def scan(get, skip=(), frac=1.0):
     global LAST_COUNT
     found = []
     uni = load_universe()
@@ -76,7 +76,7 @@ def scan(get, skip=()):
         if t in skip:
             continue
         try:
-            r = analyze(t, get)
+            r = analyze(t, get, frac)
             if r:
                 found.append(r)
         except Exception as e:
@@ -86,11 +86,11 @@ def scan(get, skip=()):
     return found[:MAX_PICKS]
 
 
-def alert_text(r, capital):
+def alert_text(r, capital, early=False):
     risk = r["price"] - r["stop"]
-    lines = ["📈 שיטה: גרפית (פריצה)",
+    lines = ["📈 שיטה: גרפית – פריצה מוקדמת" if early else "📈 שיטה: גרפית (פריצה)",
              f"🟢 לקנות: {r['t']}",
-             f"כניסה: לפני סגירת המסחר היום, עד {USD}{r['price'] * 1.005:.2f}",
+             f"כניסה: {'עכשיו' if early else 'לפני סגירת המסחר היום'}, עד {USD}{r['price'] * 1.005:.2f}",
              f"מחיר נוכחי: {USD}{r['price']:.2f}",
              f"סטופ: {USD}{r['stop']:.2f}",
              f"יעד: {USD}{r['target']:.2f} (פי 3 מהסיכון)"]
@@ -99,7 +99,7 @@ def alert_text(r, capital):
     lines += ["",
               "למה:",
               f"• פרצה את השיא של 20 הימים האחרונים ({USD}{r['prior_high']:.2f})",
-              f"• נפח מסחר פי {r['vol_ratio']} מהרגיל",
+              f"• נפח מסחר פי {r['vol_ratio']} מהרגיל" + (" (צפי ליום מלא)" if early else ""),
               f"• מגמת עלייה: מעל ממוצע 50 ו-200 יום",
               f"• עלתה {r['ret63']:+.0f}% בשלושת החודשים האחרונים",
               "",
