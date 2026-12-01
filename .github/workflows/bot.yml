@@ -30,6 +30,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKENAA }}
           CAPITAL: "10000"
           MODE: ${{ inputs.mode || 'loop' }}
+          PRIVATE: ${{ github.event.repository.private }}
         run: |
           git config user.name "bridge-bot"
           git config user.email "bridge-bot@users.noreply.github.com"
@@ -46,16 +47,19 @@ jobs:
             save_journal
             exit 0
           fi
-          end=$(( $(date +%s) + 340 * 60 ))
-          while [ "$(date +%s)" -lt "$end" ]; do
+          mins=340
+          if [ "$PRIVATE" = "true" ]; then mins=0; echo "private repo: single run only"; fi
+          end=$(( $(date +%s) + mins * 60 ))
+          while true; do
             start=$(date +%s)
             TEST_RUN=false python3 bot.py || echo "bot error"
             save_journal
+            if [ "$(date +%s)" -ge "$end" ]; then break; fi
             left=$(( 600 - ($(date +%s) - start) ))
             if [ "$left" -gt 0 ]; then sleep "$left"; fi
           done
       - name: start next run
-        if: always() && (inputs.mode || 'loop') == 'loop'
+        if: always() && (inputs.mode || 'loop') == 'loop' && github.event.repository.private == false
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run bot.yml --ref main -R "${{ github.repository }}" -f mode=loop

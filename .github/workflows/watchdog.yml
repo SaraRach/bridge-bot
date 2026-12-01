@@ -17,7 +17,10 @@ jobs:
         run: |
           n=$(gh run list -R "${{ github.repository }}" --workflow bot.yml -L 20 --json status \
               -q '[.[] | select(.status != "completed")] | length')
-          if [ "$n" = "0" ]; then
+          vis=$(gh api "repos/${{ github.repository }}" --jq .visibility)
+          if [ "$vis" != "public" ]; then
+            echo "repo is $vis - loop runs only on a public repo (free minutes)"
+          elif [ "$n" = "0" ]; then
             gh workflow run bot.yml --ref main -R "${{ github.repository }}" -f mode=loop
             echo "bot was stopped - restarted"
           else
