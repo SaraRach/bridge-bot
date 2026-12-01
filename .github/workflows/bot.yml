@@ -1,16 +1,23 @@
 name: bridge-bot
+# הבוט רץ בלולאה: כל ריצה עובדת כ-5.5 שעות (בדיקה כל 10 דקות),
+# ובסוף מפעילה בעצמה את הריצה הבאה. לא תלוי בתזמון של GitHub.
 on:
-  schedule:
-    - cron: "3-59/10 12-21 * * 1-5"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "loop = הבוט החי, test = ריצת בדיקה אחת"
+        default: loop
+  push:
+    paths: [kick.txt]
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: bridge-bot
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -18,14 +25,37 @@ jobs:
           path: state
           key: state-${{ github.run_id }}
           restore-keys: state-
-      - run: python3 bot.py
+      - name: run bot
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKENAA }}
           CAPITAL: "10000"
-          TEST_RUN: ${{ github.event_name == 'workflow_dispatch' }}
-      - name: save journal
+          MODE: ${{ inputs.mode || 'loop' }}
         run: |
           git config user.name "bridge-bot"
           git config user.email "bridge-bot@users.noreply.github.com"
-          git add journal.json
-          git diff --cached --quiet || (git commit -m "journal update" && git push)
+          save_journal() {
+            git add journal.json
+            if ! git diff --cached --quiet; then
+              git commit -q -m "journal update"
+              git pull -q --rebase origin main || true
+              git push -q origin HEAD:main || echo "push failed"
+            fi
+          }
+          if [ "$MODE" = "test" ]; then
+            TEST_RUN=true python3 bot.py
+            save_journal
+            exit 0
+          fi
+          end=$(( $(date +%s) + 340 * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            start=$(date +%s)
+            TEST_RUN=false python3 bot.py || echo "bot error"
+            save_journal
+            left=$(( 600 - ($(date +%s) - start) ))
+            if [ "$left" -gt 0 ]; then sleep "$left"; fi
+          done
+      - name: start next run
+        if: always() && (inputs.mode || 'loop') == 'loop'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run bot.yml --ref main -R "${{ github.repository }}" -f mode=loop

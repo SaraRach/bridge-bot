@@ -1,0 +1,25 @@
+name: watchdog
+# רשת ביטחון: אם שרשרת הריצות של הבוט נעצרה, מפעיל אותה מחדש.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: restart bot if stopped
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list -R "${{ github.repository }}" --workflow bot.yml -L 20 --json status \
+              -q '[.[] | select(.status != "completed")] | length')
+          if [ "$n" = "0" ]; then
+            gh workflow run bot.yml --ref main -R "${{ github.repository }}" -f mode=loop
+            echo "bot was stopped - restarted"
+          else
+            echo "bot running ($n active)"
+          fi
