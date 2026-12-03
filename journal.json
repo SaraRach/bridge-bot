@@ -12,6 +12,32 @@
    "target": 73.89,
    "date": "2026-12-02",
    "status": "open"
+  },
+  {
+   "t": "OKTA",
+   "dir": "up",
+   "key": "גרפי: פריצה מוקדמת",
+   "q": "פריצה גרפית מוקדמת",
+   "method": "chart_early",
+   "days": 10,
+   "entry": 239.76,
+   "stop": 205.48,
+   "target": 342.62,
+   "date": "2026-12-03",
+   "status": "open"
+  },
+  {
+   "t": "CHKP",
+   "dir": "up",
+   "key": "גרפי: פריצה מוקדמת",
+   "q": "פריצה גרפית מוקדמת",
+   "method": "chart_early",
+   "days": 10,
+   "entry": 172.63,
+   "stop": 160.97,
+   "target": 207.62,
+   "date": "2026-12-03",
+   "status": "open"
   }
  ],
  "muted": [],
@@ -21,6 +47,6 @@
  },
  "chat": "197700121",
  "last_daily": "2026-12-02",
- "last_chart_early": "2026-12-02",
+ "last_chart_early": "2026-12-03",
  "last_chart": "2026-12-02"
 }
