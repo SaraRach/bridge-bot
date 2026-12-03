@@ -38,6 +38,19 @@
    "target": 207.62,
    "date": "2026-12-03",
    "status": "open"
+  },
+  {
+   "t": "AMZN",
+   "dir": "up",
+   "key": "חברה: AMZN חיובי",
+   "q": "Will Anthropic's valuation hit (HIGH) $1.75T by December 31?",
+   "method": "poly",
+   "days": 3,
+   "entry": 258.22,
+   "stop": 237.57,
+   "target": 299.51,
+   "date": "2026-12-03",
+   "status": "open"
   }
  ],
  "muted": [],
