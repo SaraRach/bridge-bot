@@ -11,7 +11,8 @@
    "stop": 72.69,
    "target": 73.89,
    "date": "2026-12-02",
-   "status": "open"
+   "status": "open",
+   "now_pct": -0.0
   },
   {
    "t": "OKTA",
@@ -24,7 +25,8 @@
    "stop": 205.48,
    "target": 342.62,
    "date": "2026-12-03",
-   "status": "open"
+   "status": "open",
+   "now_pct": -3.17
   },
   {
    "t": "CHKP",
@@ -37,7 +39,8 @@
    "stop": 160.97,
    "target": 207.62,
    "date": "2026-12-03",
-   "status": "open"
+   "status": "open",
+   "now_pct": 2.11
   },
   {
    "t": "AMZN",
@@ -50,7 +53,8 @@
    "stop": 237.57,
    "target": 299.51,
    "date": "2026-12-03",
-   "status": "open"
+   "status": "open",
+   "now_pct": 0.22
   }
  ],
  "muted": [],
@@ -59,7 +63,7 @@
   "min_jump": 0.15
  },
  "chat": "197700121",
- "last_daily": "2026-12-02",
+ "last_daily": "2026-12-03",
  "last_chart_early": "2026-12-03",
  "last_chart": "2026-12-03"
 }
