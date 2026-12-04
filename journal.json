@@ -55,6 +55,19 @@
    "date": "2026-12-03",
    "status": "open",
    "now_pct": 0.22
+  },
+  {
+   "t": "ULTA",
+   "dir": "up",
+   "key": "גרפי: פריצה מוקדמת",
+   "q": "פריצה גרפית מוקדמת",
+   "method": "chart_early",
+   "days": 10,
+   "entry": 677.73,
+   "stop": 636.59,
+   "target": 801.15,
+   "date": "2026-12-04",
+   "status": "open"
   }
  ],
  "muted": [],
@@ -64,6 +77,6 @@
  },
  "chat": "197700121",
  "last_daily": "2026-12-03",
- "last_chart_early": "2026-12-03",
+ "last_chart_early": "2026-12-04",
  "last_chart": "2026-12-03"
 }
