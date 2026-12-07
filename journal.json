@@ -69,6 +69,32 @@
    "date": "2026-12-04",
    "status": "open",
    "now_pct": -0.57
+  },
+  {
+   "t": "RBLX",
+   "dir": "up",
+   "key": "גרפי: פריצה מוקדמת",
+   "q": "פריצה גרפית מוקדמת",
+   "method": "chart_early",
+   "days": 10,
+   "entry": 63.18,
+   "stop": 55.69,
+   "target": 85.64,
+   "date": "2026-12-07",
+   "status": "open"
+  },
+  {
+   "t": "SHOP",
+   "dir": "up",
+   "key": "גרפי: פריצה מוקדמת",
+   "q": "פריצה גרפית מוקדמת",
+   "method": "chart_early",
+   "days": 10,
+   "entry": 155.02,
+   "stop": 137.61,
+   "target": 207.28,
+   "date": "2026-12-07",
+   "status": "open"
   }
  ],
  "muted": [],
@@ -83,6 +109,6 @@
  },
  "chat": "197700121",
  "last_daily": "2026-12-04",
- "last_chart_early": "2026-12-04",
+ "last_chart_early": "2026-12-07",
  "last_chart": "2026-12-04"
 }
