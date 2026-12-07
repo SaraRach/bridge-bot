@@ -94,7 +94,13 @@ def reply(text, j, state):
         except Exception:
             pass
         try:
-            return ai.answer(text, j, state)
+            prices = {}
+            for t in {x["t"] for x in j["trades"] if x["status"] == "open"}:
+                try:
+                    prices[t] = round(price_now(t), 2)
+                except Exception:
+                    pass
+            return ai.answer(text, j, state, prices)
         except Exception as e:
             print("ai error:", type(e).__name__, str(e)[:200])
             state.pop("ai_model", None)   # בפעם הבאה יבחר מודל מחדש
