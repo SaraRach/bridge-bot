@@ -2,13 +2,15 @@
 import json, os, sys, time, urllib.request, urllib.parse
 from datetime import datetime, date
 import bot
+import ai
 
 STATE = bot.STATE_FILE
 HELP = ("פקודות:\n"
         "/status – עסקאות פתוחות ומצבן עכשיו (או: מצב)\n"
         "/stats – אחוז הצלחה לכל שיטה (או: סטטיסטיקה)\n"
         "/test – האם הבוט חי (או: טסט)\n"
-        "/help – הרשימה הזו (או: עזרה)")
+        "/help – הרשימה הזו (או: עזרה)\n"
+        "כל הודעה אחרת = שאלה ל-AI.")
 
 
 def tg(method, params=None, timeout=20):
@@ -86,6 +88,16 @@ def reply(text, j, state):
         return test_text(state)
     if t in ("help", "עזרה", "start"):
         return HELP
+    if ai.KEY:
+        try:
+            tg("sendChatAction", {"chat_id": j.get("chat"), "action": "typing"})
+        except Exception:
+            pass
+        try:
+            return ai.answer(text, j, state)
+        except Exception as e:
+            print("ai error:", type(e).__name__, str(e)[:200])
+            return "🤖 ה-AI לא זמין כרגע (אולי עברנו את המכסה החינמית לדקה). נסה שוב עוד רגע.\n\n" + HELP
     return "קיבלתי. שאלות חופשיות יעבדו אחרי שיחובר מפתח AI.\nבינתיים אפשר:\n\n" + HELP
 
 
@@ -129,7 +141,8 @@ def main(seconds):
                 bot.send(j, reply(text, j, state))
             except Exception as e:
                 print("reply error:", e)
-        state = {**bot.load(STATE, state), "tg_offset": offset, "commands_set": state.get("commands_set")}
+        keep = {k: state.get(k) for k in ("commands_set", "ai_model", "ai_history") if state.get(k) is not None}
+        state = {**bot.load(STATE, state), **keep, "tg_offset": offset}
         bot.save(STATE, state)
     rest = deadline - time.time()
     if rest > 0:

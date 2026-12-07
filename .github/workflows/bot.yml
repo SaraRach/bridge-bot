@@ -28,6 +28,7 @@ jobs:
       - name: run bot
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKENAA }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CAPITAL: "10000"
           MODE: ${{ inputs.mode || 'loop' }}
           PRIVATE: ${{ github.event.repository.private }}
