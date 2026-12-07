@@ -97,6 +97,7 @@ def reply(text, j, state):
             return ai.answer(text, j, state)
         except Exception as e:
             print("ai error:", type(e).__name__, str(e)[:200])
+            state.pop("ai_model", None)   # בפעם הבאה יבחר מודל מחדש
             return "🤖 ה-AI לא זמין כרגע (אולי עברנו את המכסה החינמית לדקה). נסה שוב עוד רגע.\n\n" + HELP
     return "קיבלתי. שאלות חופשיות יעבדו אחרי שיחובר מפתח AI.\nבינתיים אפשר:\n\n" + HELP
 
