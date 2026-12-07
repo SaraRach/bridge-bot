@@ -18,7 +18,7 @@ def call(path, body=None):
     url = f"{BASE}/{path}"
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, headers={"x-goog-api-key": KEY, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=120) as r:
         return json.loads(r.read().decode())
 
 
@@ -78,10 +78,17 @@ if __name__ == "__main__":
     j = bot.load(bot.JOURNAL, {})
     j.setdefault("trades", []); j.setdefault("muted", [])
     st = {}
+    import time
+    if KEY and "--models" in sys.argv:
+        ms = call("models?pageSize=200").get("models", [])
+        print("MODELS:", [m["name"].split("/")[-1] for m in ms if "generateContent" in m.get("supportedGenerationMethods", [])])
+        print("PICK:", pick_model({}))
+        sys.argv.remove("--models")
+    t0 = time.time()
     try:
         a = answer(sys.argv[1] if len(sys.argv) > 1 else "תציג את עצמך במשפט, ותסכם במשפט אחד את מצב העסקאות.", j, st)
         msg = f"🤖 בדיקת AI ({st.get('ai_model', '?').split('/')[-1]}):\n\n{a}" if a else "🤖 אין מפתח GEMINI_API_KEY."
     except Exception as e:
         msg = f"🤖 בדיקת AI נכשלה: {type(e).__name__}: {str(e)[:200]}"
-    print(msg)
+    print(msg, f"[{time.time() - t0:.1f}s]")
     bot.send(j, msg)
