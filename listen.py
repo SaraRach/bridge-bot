@@ -150,5 +150,33 @@ def main(seconds):
         time.sleep(rest)
 
 
+def poll_once():
+    """בודק פעם אחת הודעות שממתינות (בלי להמתין) ועונה עליהן."""
+    j = bot.load(bot.JOURNAL, {})
+    j.setdefault("trades", []); j.setdefault("muted", [])
+    owner = str(os.environ.get("TELEGRAM_CHAT_ID", "") or j.get("chat") or "")
+    if not bot.TOKEN or not owner:
+        return
+    state = bot.load(STATE, {"hist": {}, "sent": {}})
+    offset = state.get("tg_offset", 0)
+    try:
+        res = tg("getUpdates", {"offset": offset, "timeout": 0})["result"]
+    except Exception as e:
+        print("poll error:", e)
+        return
+    for u in res:
+        offset = u["update_id"] + 1
+        m = u.get("message") or {}
+        text = m.get("text")
+        if not text or str(m.get("chat", {}).get("id")) != owner:
+            continue
+        try:
+            bot.send(j, reply(text, j, state))
+        except Exception as e:
+            print("reply error:", e)
+    keep = {k: state.get(k) for k in ("commands_set", "ai_model", "ai_history") if state.get(k) is not None}
+    bot.save(STATE, {**bot.load(STATE, state), **keep, "tg_offset": offset})
+
+
 if __name__ == "__main__":
     main(float(sys.argv[1]) if len(sys.argv) > 1 else 600)

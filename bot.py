@@ -430,3 +430,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+    if not TEST:
+        try:
+            import listen
+            listen.poll_once()   # עונה גם על הודעות שהגיעו בין סריקות
+        except Exception as e:
+            print("poll_once error:", e)
