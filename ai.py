@@ -22,22 +22,30 @@ def call(path, body=None):
         return json.loads(r.read().decode())
 
 
+PREFERRED = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"]
+
+
+def call_t(path, body, timeout):
+    url = f"{BASE}/{path}"
+    req = urllib.request.Request(url, data=json.dumps(body).encode(),
+                                 headers={"x-goog-api-key": KEY, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode())
+
+
 def pick_model(state):
-    """בוחר את מודל ה-Flash החדש ביותר שזמין למפתח (בלי לנחש שמות)."""
+    """בוחר מודל שבאמת עונה מהר במפתח החינמי (בודק לפי סדר עדיפות)."""
     if state.get("ai_model"):
         return state["ai_model"]
-    models = call("models?pageSize=200").get("models", [])
-    ok = [m["name"] for m in models if "generateContent" in m.get("supportedGenerationMethods", [])
-          and "flash" in m["name"] and not any(x in m["name"] for x in ("lite", "image", "tts", "audio", "live", "exp", "thinking"))]
-    if not ok:
-        ok = [m["name"] for m in models if "generateContent" in m.get("supportedGenerationMethods", [])]
-    def ver(n):
-        import re
-        v = re.findall(r"(\d+(?:\.\d+)?)", n)
-        return (float(v[0]) if v else 0, "preview" not in n, -len(n))
-    ok.sort(key=ver, reverse=True)
-    state["ai_model"] = ok[0]
-    return ok[0]
+    ping = {"contents": [{"role": "user", "parts": [{"text": "ping"}]}], "generationConfig": {"maxOutputTokens": 5}}
+    for m in PREFERRED:
+        try:
+            call_t(f"models/{m}:generateContent", ping, 30)
+            state["ai_model"] = f"models/{m}"
+            return state["ai_model"]
+        except Exception as e:
+            print("model", m, "failed:", type(e).__name__, str(e)[:120])
+    raise RuntimeError("no Gemini model answered")
 
 
 def context(j):
@@ -82,7 +90,7 @@ if __name__ == "__main__":
     if KEY and "--models" in sys.argv:
         ms = call("models?pageSize=200").get("models", [])
         print("MODELS:", [m["name"].split("/")[-1] for m in ms if "generateContent" in m.get("supportedGenerationMethods", [])])
-        print("PICK:", pick_model({}))
+        import time as _t; _a = _t.time(); print("PICK:", pick_model({}), f"{_t.time() - _a:.1f}s")
         sys.argv.remove("--models")
     t0 = time.time()
     try:
