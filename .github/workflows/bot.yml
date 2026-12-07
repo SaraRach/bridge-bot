@@ -57,7 +57,7 @@ jobs:
             save_journal
             if [ "$(date +%s)" -ge "$end" ]; then break; fi
             left=$(( 600 - ($(date +%s) - start) ))
-            if [ "$left" -gt 0 ]; then sleep "$left"; fi
+            if [ "$left" -gt 0 ]; then python3 listen.py "$left" || sleep "$left"; fi   # מקשיב לטלגרם בזמן ההמתנה
           done
       - name: start next run
         if: always() && (inputs.mode || 'loop') == 'loop' && github.event.repository.private == false
