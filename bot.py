@@ -384,7 +384,7 @@ def main():
     if weekday and (10, 30) <= hm <= (11, 15) and j.get("last_chart_early") != today and not TEST:
         frac = ((ny.hour - 9) * 60 + ny.minute - 30) / 390
         open_t = {t["t"] for t in j["trades"] if t["status"] == "open"}
-        picks = chart.scan(get, skip=open_t, frac=frac)
+        picks = chart.scan(get, skip=open_t, frac=frac, early=True)
         j["last_chart_early"] = today
         if "גרפי: פריצה מוקדמת" not in j["muted"]:
             for r in picks:
