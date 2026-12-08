@@ -135,7 +135,7 @@ def main(seconds):
             res = tg("getUpdates", {"offset": offset, "timeout": wait}, timeout=wait + 15)["result"]
         except Exception as e:
             print("listen error:", e)
-            time.sleep(min(30, max(0, deadline - time.time())))
+            time.sleep(min(3, max(0, deadline - time.time())))   # ניתוק רגעי מטלגרם: מנסים שוב מהר
             continue
         for u in res:
             offset = u["update_id"] + 1
