@@ -345,6 +345,20 @@ def main():
     now = int(time.time())
     hm = (ny.hour, ny.minute)
     weekday = ny.weekday() < 5
+    if weekday and hm >= (9, 45):
+        # חגים בארה"ב: אם אין היום נר יומי של SPY, הבורסה סגורה ולא סורקים
+        od = state.setdefault("open_day", {})
+        if today not in od:
+            try:
+                d = get("https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=5d&interval=1d")
+                last = d["chart"]["result"][0]["timestamp"][-1]
+                od[today] = datetime.fromtimestamp(last, NY).date().isoformat() == today
+            except Exception as e:
+                print("open-day check error:", e)
+        state["open_day"] = {k: v for k, v in od.items() if k >= today}
+        if od.get(today) is False:
+            print("market closed today (holiday)")
+            weekday = False
     trading = weekday and (9, 35) <= hm <= (15, 45)
 
     ms = markets()
