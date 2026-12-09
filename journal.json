@@ -119,6 +119,19 @@
    "date": "2026-12-08",
    "status": "open",
    "now_pct": -0.24
+  },
+  {
+   "t": "CMG",
+   "dir": "up",
+   "key": "גרפי: פריצה מוקדמת",
+   "q": "פריצה גרפית מוקדמת",
+   "method": "chart_early",
+   "days": 10,
+   "entry": 39.99,
+   "stop": 37.54,
+   "target": 47.32,
+   "date": "2026-12-09",
+   "status": "open"
   }
  ],
  "muted": [],
@@ -133,6 +146,6 @@
  },
  "chat": "197700121",
  "last_daily": "2026-12-08",
- "last_chart_early": "2026-12-08",
+ "last_chart_early": "2026-12-09",
  "last_chart": "2026-12-08"
 }
