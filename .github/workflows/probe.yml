@@ -1,11 +1,11 @@
 name: probe
 on:
   push:
-    paths: [tools/probe_poly.py]
+    paths: [tools/**]
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/probe_poly.py
+      - run: python3 tools/backtest.py
