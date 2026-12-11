@@ -137,6 +137,45 @@
    "date": "2026-12-09",
    "status": "open",
    "now_pct": -1.45
+  },
+  {
+   "t": "LMT",
+   "dir": "down",
+   "key": "נושא: ukraine + ceasefire",
+   "q": "Russia x Ukraine ceasefire agreement by December 31, 2026?",
+   "method": "poly",
+   "days": 3,
+   "entry": 613.89,
+   "stop": 639.98,
+   "target": 561.7,
+   "date": "2026-12-11",
+   "status": "open"
+  },
+  {
+   "t": "RTX",
+   "dir": "down",
+   "key": "נושא: ukraine + ceasefire",
+   "q": "Russia x Ukraine ceasefire agreement by December 31, 2026?",
+   "method": "poly",
+   "days": 3,
+   "entry": 208.01,
+   "stop": 215.18,
+   "target": 193.65,
+   "date": "2026-12-11",
+   "status": "open"
+  },
+  {
+   "t": "NOC",
+   "dir": "down",
+   "key": "נושא: ukraine + ceasefire",
+   "q": "Russia x Ukraine ceasefire agreement by December 31, 2026?",
+   "method": "poly",
+   "days": 3,
+   "entry": 568.78,
+   "stop": 592.76,
+   "target": 520.83,
+   "date": "2026-12-11",
+   "status": "open"
   }
  ],
  "muted": [],
