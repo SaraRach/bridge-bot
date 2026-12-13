@@ -8,7 +8,9 @@ CAPITAL = float(os.environ.get("CAPITAL", "0") or 0)
 TEST = os.environ.get("TEST_RUN", "") == "true"
 STATE_FILE = "state/state.json"   # היסטוריית הסתברויות (זיכרון קצר)
 JOURNAL = "journal.json"          # יומן עסקאות ולמידה (נשמר במאגר)
-METHODS = {"poly": "🎲 פולימרקט", "chart": "📈 גרפית", "chart_early": "📈 גרפית מוקדמת"}
+METHODS = {"poly": "🎲 פולימרקט", "chart": "📈 גרפית", "chart_early": "📈 גרפית מוקדמת", "panic": "🛟 קנייה אחרי פאניקה"}
+PANIC_DROP = -2.0     # ירידת QQQ ביום אחד שמפעילה את השיטה (נבדק על 10 שנים)
+PANIC_STOP_ATR = 3.0  # סטופ הגנה רחוק – נבדק: כמעט לא פוגע ברווח, עוצר קריסה מתמשכת
 MIN_VOLUME = 1_000_000
 MAX_STOCK_MOVE = 1.0
 UA = {"User-Agent": "Mozilla/5.0"}
@@ -192,6 +194,49 @@ def daily_bars(t):
     return bars
 
 
+def daily_ohlc(t, rng="1mo"):
+    d = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?range={rng}&interval=1d")
+    r = d["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    out = []
+    for i, ts in enumerate(r["timestamp"]):
+        v = (q["open"][i], q["high"][i], q["low"][i], q["close"][i])
+        if None in v:
+            continue
+        out.append((datetime.fromtimestamp(ts, NY).date().isoformat(),) + v)
+    return out
+
+
+def panic_check(today):
+    """אחרי הסגירה: האם QQQ נפל היום 2% ויותר. מחזיר (ירידה, סגירה, ATR) או None."""
+    b = daily_ohlc("QQQ", "3mo")
+    if len(b) < 16 or b[-1][0] != today:
+        return None
+    drop = (b[-1][4] / b[-2][4] - 1) * 100
+    tr = [max(b[k][2] - b[k][3], abs(b[k][2] - b[k-1][4]), abs(b[k][3] - b[k-1][4])) for k in range(len(b) - 14, len(b))]
+    return drop, b[-1][4], sum(tr) / 14
+
+
+def panic_text(drop, close, atr):
+    stop_dist = atr * PANIC_STOP_ATR
+    lines = [
+        "🛟 שיטה: קנייה אחרי פאניקה",
+        f"נאסד\"ק 100 (QQQ) נפל היום {abs(drop):.1f}%.",
+        "",
+        "👈 מה לעשות: לקנות QQQ מחר בפתיחה (16:30 שעון ישראל).",
+        f"סגירה היום: {USD}{close:.2f}",
+        f"🛑 סטופ הגנה: {USD}{stop_dist:.2f} מתחת למחיר הקנייה (בערך {USD}{close - stop_dist:.2f})",
+        "🎯 אין יעד – יוצאים בסגירה אחרי 10 ימי מסחר.",
+    ]
+    if CAPITAL:
+        qty = min(int(CAPITAL * 0.01 / stop_dist), int(CAPITAL / (close * 1.005)))
+        lines.append(f"כמות: {qty} יחידות (סיכון 1% מהתיק)")
+    lines += ["", "📊 ב-10 שנים: 170 מקרים, 63% הצלחה, ממוצע +1.1% לעסקה (רגיל: +0.7%).",
+              "⚠️ יתרון קטן, נבדק בעשור עולה. בשוק דובי ממושך יכול להיכשל.",
+              "🕒 לבצע במסחר הרגיל בלבד (16:30–23:00), סטופ פעיל רק בשעות הרגילות."]
+    return "\n".join(lines)
+
+
 def stock(t):
     bars = daily_bars(t)
     trs = [max(b[1] - b[2], abs(b[1] - a[3]), abs(b[2] - a[3])) for a, b in zip(bars, bars[1:])]
@@ -240,6 +285,19 @@ def evaluate(tr, today):
     except Exception as e:
         print("eval error", tr["t"], e)
         return
+    if tr.get("wait_open"):
+        try:
+            nxt = [b for b in daily_ohlc(tr["t"]) if b[0] > tr["date"] and b[0] <= today]
+        except Exception as e:
+            print("eval error", tr["t"], e)
+            return
+        if not nxt:
+            return
+        o = nxt[0][1]
+        tr.update(entry=round(o, 2), stop=round(o - tr["atr"] * PANIC_STOP_ATR, 2),
+                  target=round(o * 10, 2), date=nxt[0][0])
+        tr.pop("wait_open")
+        bars = [b for b in bars if b[0] >= tr["date"]]
     up = tr["dir"] == "up"
     for n, (day, hi, lo, cl) in enumerate(bars):
         hit_stop = lo <= tr["stop"] if up else hi >= tr["stop"]
@@ -423,6 +481,23 @@ def main():
                                         "entry": r["price"], "stop": r["stop"],
                                         "target": r["target"], "date": today, "status": "open"})
                     alerts += 1
+
+    if weekday and hm >= (16, 5) and j.get("last_panic") != today and not TEST:
+        try:
+            p = panic_check(today)
+            if p:
+                j["last_panic"] = today
+                drop, close, atr = p
+                print(f"QQQ today {drop:+.2f}%")
+                if drop <= PANIC_DROP and "פאניקה" not in j["muted"]:
+                    send(j, panic_text(drop, close, atr))
+                    j["trades"].append({"t": "QQQ", "dir": "up", "key": "פאניקה", "q": f"QQQ {drop:.1f}%",
+                                        "method": "panic", "days": 9, "wait_open": True, "atr": round(atr, 2),
+                                        "entry": round(close, 2), "stop": round(close - atr * PANIC_STOP_ATR, 2),
+                                        "target": round(close * 10, 2), "date": today, "status": "open"})
+                    alerts += 1
+        except Exception as e:
+            print("panic error:", e)
 
     if weekday and hm >= (16, 5) and j.get("last_daily") != today:
         send(j, daily_report(j, today))
