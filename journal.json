@@ -44,7 +44,7 @@
    "target": 207.62,
    "date": "2026-12-03",
    "status": "open",
-   "now_pct": -1.34
+   "now_pct": -2.06
   },
   {
    "t": "AMZN",
@@ -94,7 +94,7 @@
    "target": 85.64,
    "date": "2026-12-07",
    "status": "open",
-   "now_pct": 13.31
+   "now_pct": 11.52
   },
   {
    "t": "SHOP",
@@ -108,7 +108,7 @@
    "target": 207.28,
    "date": "2026-12-07",
    "status": "open",
-   "now_pct": 4.04
+   "now_pct": 5.94
   },
   {
    "t": "META",
@@ -122,7 +122,7 @@
    "target": 781.55,
    "date": "2026-12-08",
    "status": "open",
-   "now_pct": 3.79
+   "now_pct": -0.47
   },
   {
    "t": "CMG",
@@ -135,8 +135,12 @@
    "stop": 37.54,
    "target": 47.32,
    "date": "2026-12-09",
-   "status": "open",
-   "now_pct": 0.06
+   "status": "loss",
+   "now_pct": 0.06,
+   "exit": 37.54,
+   "closed": "2026-12-14",
+   "pct": -6.13,
+   "reported": true
   },
   {
    "t": "LMT",
@@ -150,7 +154,7 @@
    "target": 561.7,
    "date": "2026-12-11",
    "status": "open",
-   "now_pct": 0.58
+   "now_pct": 0.59
   },
   {
    "t": "RTX",
@@ -164,7 +168,7 @@
    "target": 193.65,
    "date": "2026-12-11",
    "status": "open",
-   "now_pct": 0.91
+   "now_pct": 1.39
   },
   {
    "t": "NOC",
@@ -178,7 +182,7 @@
    "target": 520.83,
    "date": "2026-12-11",
    "status": "open",
-   "now_pct": -0.03
+   "now_pct": -1.06
   },
   {
    "t": "AMZN",
@@ -191,7 +195,8 @@
    "stop": 239.62,
    "target": 286.52,
    "date": "2026-12-14",
-   "status": "open"
+   "status": "open",
+   "now_pct": -0.77
   }
  ],
  "muted": [],
@@ -209,7 +214,8 @@
   "min_jump": 0.15
  },
  "chat": "197700121",
- "last_daily": "2026-12-11",
+ "last_daily": "2026-12-14",
  "last_chart_early": "2026-12-14",
- "last_chart": "2026-12-14"
+ "last_chart": "2026-12-14",
+ "last_panic": "2026-12-14"
 }
