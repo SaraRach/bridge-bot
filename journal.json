@@ -217,6 +217,19 @@
    "closed": "2026-12-17",
    "pct": 1.64,
    "reported": true
+  },
+  {
+   "t": "AMT",
+   "dir": "up",
+   "key": "גרפי: פריצה מוקדמת",
+   "q": "פריצה גרפית מוקדמת",
+   "method": "chart_early",
+   "days": 10,
+   "entry": 199.21,
+   "stop": 189.12,
+   "target": 229.5,
+   "date": "2026-12-18",
+   "status": "open"
   }
  ],
  "muted": [],
@@ -235,7 +248,7 @@
  },
  "chat": "197700121",
  "last_daily": "2026-12-17",
- "last_chart_early": "2026-12-17",
+ "last_chart_early": "2026-12-18",
  "last_chart": "2026-12-17",
  "last_panic": "2026-12-17"
 }
