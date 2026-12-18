@@ -243,6 +243,19 @@
    "target": 294.88,
    "date": "2026-12-18",
    "status": "open"
+  },
+  {
+   "t": "CCL",
+   "dir": "up",
+   "key": "גרפי: פריצה",
+   "q": "פריצה גרפית",
+   "method": "chart",
+   "days": 10,
+   "entry": 31.55,
+   "stop": 29.44,
+   "target": 37.88,
+   "date": "2026-12-18",
+   "status": "open"
   }
  ],
  "muted": [],
@@ -262,6 +275,6 @@
  "chat": "197700121",
  "last_daily": "2026-12-17",
  "last_chart_early": "2026-12-18",
- "last_chart": "2026-12-17",
+ "last_chart": "2026-12-18",
  "last_panic": "2026-12-17"
 }
