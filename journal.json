@@ -98,7 +98,7 @@
    "target": 85.64,
    "date": "2026-12-07",
    "status": "open",
-   "now_pct": 13.14
+   "now_pct": 13.72
   },
   {
    "t": "SHOP",
@@ -112,7 +112,7 @@
    "target": 207.28,
    "date": "2026-12-07",
    "status": "open",
-   "now_pct": 7.49
+   "now_pct": 6.9
   },
   {
    "t": "META",
@@ -126,7 +126,7 @@
    "target": 781.55,
    "date": "2026-12-08",
    "status": "open",
-   "now_pct": 6.28
+   "now_pct": 7.59
   },
   {
    "t": "CMG",
@@ -229,7 +229,8 @@
    "stop": 189.12,
    "target": 229.5,
    "date": "2026-12-18",
-   "status": "open"
+   "status": "open",
+   "now_pct": -0.47
   },
   {
    "t": "AMZN",
@@ -242,7 +243,8 @@
    "stop": 251.1,
    "target": 294.88,
    "date": "2026-12-18",
-   "status": "open"
+   "status": "open",
+   "now_pct": -0.49
   },
   {
    "t": "CCL",
@@ -255,7 +257,8 @@
    "stop": 29.44,
    "target": 37.88,
    "date": "2026-12-18",
-   "status": "open"
+   "status": "open",
+   "now_pct": -1.01
   }
  ],
  "muted": [],
@@ -267,14 +270,18 @@
   {
    "week": "2026-12-11",
    "changes": []
+  },
+  {
+   "week": "2026-12-18",
+   "changes": []
   }
  ],
  "params": {
   "min_jump": 0.15
  },
  "chat": "197700121",
- "last_daily": "2026-12-17",
+ "last_daily": "2026-12-18",
  "last_chart_early": "2026-12-18",
  "last_chart": "2026-12-18",
- "last_panic": "2026-12-17"
+ "last_panic": "2026-12-18"
 }
