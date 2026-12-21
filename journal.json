@@ -97,8 +97,12 @@
    "stop": 55.69,
    "target": 85.64,
    "date": "2026-12-07",
-   "status": "open",
-   "now_pct": 13.72
+   "status": "win",
+   "now_pct": 13.72,
+   "exit": 78.03,
+   "closed": "2026-12-21",
+   "pct": 23.5,
+   "reported": true
   },
   {
    "t": "SHOP",
@@ -111,8 +115,12 @@
    "stop": 137.61,
    "target": 207.28,
    "date": "2026-12-07",
-   "status": "open",
-   "now_pct": 6.9
+   "status": "win",
+   "now_pct": 6.9,
+   "exit": 173.65,
+   "closed": "2026-12-21",
+   "pct": 12.02,
+   "reported": true
   },
   {
    "t": "META",
@@ -126,7 +134,7 @@
    "target": 781.55,
    "date": "2026-12-08",
    "status": "open",
-   "now_pct": 7.59
+   "now_pct": 9.1
   },
   {
    "t": "CMG",
@@ -230,7 +238,7 @@
    "target": 229.5,
    "date": "2026-12-18",
    "status": "open",
-   "now_pct": -0.47
+   "now_pct": -0.05
   },
   {
    "t": "AMZN",
@@ -244,7 +252,7 @@
    "target": 294.88,
    "date": "2026-12-18",
    "status": "open",
-   "now_pct": -0.49
+   "now_pct": 1.48
   },
   {
    "t": "CCL",
@@ -258,7 +266,7 @@
    "target": 37.88,
    "date": "2026-12-18",
    "status": "open",
-   "now_pct": -1.01
+   "now_pct": -1.39
   }
  ],
  "muted": [],
@@ -280,8 +288,8 @@
   "min_jump": 0.15
  },
  "chat": "197700121",
- "last_daily": "2026-12-18",
+ "last_daily": "2026-12-21",
  "last_chart_early": "2026-12-21",
  "last_chart": "2026-12-21",
- "last_panic": "2026-12-18"
+ "last_panic": "2026-12-21"
 }
