@@ -133,8 +133,12 @@
    "stop": 622.45,
    "target": 781.55,
    "date": "2026-12-08",
-   "status": "open",
-   "now_pct": 9.1
+   "status": "win",
+   "now_pct": 9.1,
+   "exit": 732.04,
+   "closed": "2026-12-22",
+   "pct": 10.54,
+   "reported": true
   },
   {
    "t": "CMG",
@@ -238,7 +242,7 @@
    "target": 229.5,
    "date": "2026-12-18",
    "status": "open",
-   "now_pct": -0.05
+   "now_pct": 0.69
   },
   {
    "t": "AMZN",
@@ -252,7 +256,7 @@
    "target": 294.88,
    "date": "2026-12-18",
    "status": "open",
-   "now_pct": 1.48
+   "now_pct": 2.69
   },
   {
    "t": "CCL",
@@ -266,7 +270,7 @@
    "target": 37.88,
    "date": "2026-12-18",
    "status": "open",
-   "now_pct": -1.39
+   "now_pct": -3.19
   }
  ],
  "muted": [],
@@ -288,8 +292,8 @@
   "min_jump": 0.15
  },
  "chat": "197700121",
- "last_daily": "2026-12-21",
+ "last_daily": "2026-12-22",
  "last_chart_early": "2026-12-22",
  "last_chart": "2026-12-22",
- "last_panic": "2026-12-21"
+ "last_panic": "2026-12-22"
 }
