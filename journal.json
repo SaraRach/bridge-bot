@@ -242,7 +242,7 @@
    "target": 229.5,
    "date": "2026-12-18",
    "status": "open",
-   "now_pct": 2.61
+   "now_pct": 0.84
   },
   {
    "t": "AMZN",
@@ -300,8 +300,8 @@
   "min_jump": 0.15
  },
  "chat": "197700121",
- "last_daily": "2026-12-28",
+ "last_daily": "2026-12-29",
  "last_chart_early": "2026-12-29",
  "last_chart": "2026-12-29",
- "last_panic": "2026-12-28"
+ "last_panic": "2026-12-29"
 }
